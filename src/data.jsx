@@ -52,8 +52,8 @@ export const sidebarMenu = [
       { title: "Review Meetings", href: "/announcement/reviewMeeting" },
       { title: "New Initiatives", href: "/announcement/newInitiatives" },
       { title: "HCM Instructions", href: "/announcement/hcmInstruction" },
-      { title: "Statement", href: "/announcement/statement" },
-      { title: "CM Helpline", href: "/announcement/cmHelpline" },
+      { title: "MP/MLA Statements", href: "/announcement/statement" },
+      { title: "CM Helpline Status", href: "/announcement/cmHelpline" },
 
       // { title: "Review Meetings", href: "/departments/users" },
     ],

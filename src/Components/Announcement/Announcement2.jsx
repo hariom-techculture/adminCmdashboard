@@ -1065,8 +1065,8 @@ const Announcement2 = () => {
       reviewMeeting: "Review Meetings",
       newInitiatives: "New Initiatives",
       hcmInstruction: "HCM Instructions",
-      statement: "Statements",
-      cmHelpline: "CM Helpline",
+      statement: "MP/MLA Statements",
+      cmHelpline: "CM Helpline Status",
     };
     return labels[type] || "Announcements";
   };
@@ -1107,16 +1107,26 @@ const Announcement2 = () => {
 
     let specificColumns = [];
 
-    if (type === "schemeCentralGovt" || type === "schemeStateGovt") {
+    if (type === "schemeCentralGovt") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
-        // {
-        //   field: "dateOfApproval",
-        //   headerName: "DATE OF APPROVAL",
-        //   width: 180,
-        //   valueFormatter: (params) =>
-        //     new Date(params.value).toLocaleDateString(),
-        // },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/schemeCentralGovt/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
+
         {
           field: "dateOfApproval",
           headerName: "DATE OF APPROVAL",
@@ -1149,22 +1159,7 @@ const Announcement2 = () => {
             return "-";
           },
         },
-        // {
-        //   field: "expectedCompletion",
-        //   headerName: "EXPECTED COMPLETION",
-        //   width: 150,
-        //   renderCell: (params) => {
-        //     const dateValue = params.value;
-        //     const date = new Date(dateValue);
 
-        //     // Check if the date is valid before formatting
-        //     if (dateValue && !isNaN(date)) {
-        //       return date.toLocaleDateString();
-        //     }
-        //     // Return a clean fallback if not valid
-        //     return "-";
-        //   },
-        // },
         {
           field: "expectedCompletion",
           headerName: "EXPECTED COMPLETION",
@@ -1189,11 +1184,105 @@ const Announcement2 = () => {
             const d = new Date(v);
             return v && !isNaN(d) ? d.toLocaleDateString() : "-";
           },
+        },
+        { field: "district", headerName: "DISTRICT", width: 120 },
+        { field: "department", headerName: "DEPARTMENT", width: 140 },
+        { field: "details", headerName: "DETAILS", width: 200 },
+        {
+          field: "numberOfBeneficiaries",
+          headerName: "BENEFICIARIES",
+          width: 120,
+        },
+        {
+          field: "status",
+          headerName: "STATUS",
+          width: 120,
+          renderCell: (params) => (
+            <Chip
+              label={params.value}
+              color={getStatusColor(params.value)}
+              size="small"
+            />
+          ),
+        },
+      ];
+    } else if (type === "schemeStateGovt") {
+      specificColumns = [
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/schemeStateGovt/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
+
+        {
+          field: "dateOfApproval",
+          headerName: "DATE OF APPROVAL",
+          width: 150,
+          renderCell: (params) => {
+            const dateValue = params.value;
+            const date = new Date(dateValue);
+
+            // Check if the date is valid before formatting
+            if (dateValue && !isNaN(date)) {
+              return date.toLocaleDateString();
+            }
+            // Return a clean fallback if not valid
+            return "-";
+          },
+        },
+        {
+          field: "dateOfCompletion",
+          headerName: "DATE OF COMPLETION",
+          width: 150,
+          renderCell: (params) => {
+            const dateValue = params.value;
+            const date = new Date(dateValue);
+
+            // Check if the date is valid before formatting
+            if (dateValue && !isNaN(date)) {
+              return date.toLocaleDateString();
+            }
+            // Return a clean fallback if not valid
+            return "-";
+          },
+        },
+
+        {
+          field: "expectedCompletion",
+          headerName: "EXPECTED COMPLETION",
+          width: 180,
+          renderCell: (params) => {
+            const isCompleted = params.row?.status === "Completed";
+            if (isCompleted) return "-";
+            const v = params.value;
+            const d = new Date(v);
+            return v && !isNaN(d) ? d.toLocaleDateString() : "-";
+          },
           // (optional) keeps sorting/export sensible
-          // valueGetter: (params) =>
-          //   params.row?.status === "Completed"
-          //     ? params.row?.expectedCompletion ?? null
-          //     : null,
+        },
+        {
+          field: "completedOn",
+          headerName: "COMPLETED ON",
+          width: 180,
+          renderCell: (params) => {
+            const isCompleted = params.row?.status === "Completed";
+            if (!isCompleted) return "-";
+            const v = params.row?.expectedCompletion;
+            const d = new Date(v);
+            return v && !isNaN(d) ? d.toLocaleDateString() : "-";
+          },
         },
         { field: "district", headerName: "DISTRICT", width: 120 },
         { field: "department", headerName: "DEPARTMENT", width: 140 },
@@ -1218,7 +1307,23 @@ const Announcement2 = () => {
       ];
     } else if (type === "innovativeProposals") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/innovativeProposals/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         { field: "institutionName", headerName: "INSTITUTION", width: 180 },
         {
           field: "dateOfSubmission",
@@ -1268,7 +1373,23 @@ const Announcement2 = () => {
       ];
     } else if (type === "reviewMeeting") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/reviewMeeting/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         { field: "subject", headerName: "SUBJECT", width: 200 },
         { field: "department", headerName: "DEPARTMENT", width: 180 },
         {
@@ -1298,7 +1419,23 @@ const Announcement2 = () => {
       ];
     } else if (type === "newInitiatives") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/newInitiatives/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         { field: "departmentName", headerName: "DEPARTMENT", width: 180 },
         {
           field: "date",
@@ -1370,7 +1507,23 @@ const Announcement2 = () => {
       ];
     } else if (type === "hcmInstruction") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/hcmInstruction/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         {
           field: "dateOfReview",
           headerName: "DATE OF REVIEW",
@@ -1461,7 +1614,21 @@ const Announcement2 = () => {
       ];
     } else if (type === "statement") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 120 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 120,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(`/announcement/statement/view/${params.row._id}`)
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         { field: "mpMlaName", headerName: "MP/MLA NAME", width: 180 },
         { field: "constituencyName", headerName: "CONSTITUENCY", width: 180 },
         {
@@ -1535,7 +1702,21 @@ const Announcement2 = () => {
       ];
     } else if (type === "cmHelpline") {
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 140 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 140,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(`/announcement/cmHelpline/view/${params.row._id}`)
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         {
           field: "dateOfReview",
           headerName: "DATE OF REVIEW",
@@ -1565,7 +1746,11 @@ const Announcement2 = () => {
             />
           ),
         },
-        { field: "reasonForDelay", headerName: "REASON FOR DELAY", width: 220 },
+        {
+          field: "reasonForDelay",
+          headerName: "REASON FOR DELAY",
+          width: 220,
+        },
         {
           field: "reviewAtDivisionalLevel",
           headerName: "DIVISIONAL REVIEW",
@@ -1630,10 +1815,159 @@ const Announcement2 = () => {
           },
         },
       ];
+    } else if (type === "cmAnnouncement") {
+      // CM and PM announcements
+      specificColumns = [
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 150,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/cmAnnouncement/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
+        { field: "announcementNo", headerName: "ANNOUNCEMENT NO", width: 180 },
+        // {
+        //   field: "dateOfAnnouncement",
+        //   headerName: "ANNOUNCEMENT DATE",
+        //   width: 180,
+        //   valueFormatter: (params) =>
+        //     new Date(params.value).toLocaleDateString(),
+        // },
+        // FIXED code with validation
+        {
+          field: "dateOfAnnouncement",
+          headerName: "ANNOUNCEMENT DATE",
+          width: 200,
+          renderCell: (params) => {
+            // Get the raw value from the row data
+            const dateValue = params.value;
+
+            // Create a new Date object
+            const date = new Date(dateValue);
+
+            // Check if the original value exists AND if the created date is valid
+            if (dateValue && !isNaN(date)) {
+              return date.toLocaleDateString(); // e.g., "8/12/2025"
+            }
+
+            // If the date is not valid, return a fallback string
+            return "-";
+          },
+        },
+        { field: "district", headerName: "DISTRICT", width: 120 },
+        { field: "department", headerName: "DEPARTMENT", width: 250 },
+        // {
+        //   field: "dateOfCompletion",
+        //   headerName: "DATE OF COMPLETION",
+        //   width: 150,
+        //   valueFormatter: (params) =>
+        //     params.value ? new Date(params.value).toLocaleDateString() : "-",
+        // },
+        {
+          field: "dateOfCompletion",
+          headerName: "DATE OF COMPLETION",
+          width: 180,
+          renderCell: (params) => {
+            const dateValue = params.value;
+            const date = new Date(dateValue);
+
+            // Check if the date is valid before formatting
+            if (dateValue && !isNaN(date)) {
+              return date.toLocaleDateString();
+            }
+            // Return a clean fallback if not valid
+            return "-";
+          },
+        },
+        {
+          field: "completedOn",
+          headerName: "COMPLETED ON",
+          width: 180,
+          renderCell: (params) => {
+            const isCompleted = params.row?.status === "Completed";
+            if (!isCompleted) return "-";
+            const v = params.row?.expectedCompletion;
+            const d = new Date(v);
+            return v && !isNaN(d) ? d.toLocaleDateString() : "-";
+          },
+          // (optional) keeps sorting/export sensible
+          // valueGetter: (params) =>
+          //   params.row?.status === "Completed"
+          //     ? params.row?.expectedCompletion ?? null
+          //     : null,
+        },
+        // {
+        //   field: "expectedCompletion",
+        //   headerName: "EXPECTED COMPLETION",
+        //   width: 180,
+        //   renderCell: (params) => {
+        //     const dateValue = params.value;
+        //     const date = new Date(dateValue);
+
+        //     // Check if the date is valid before formatting
+        //     if (dateValue && !isNaN(date)) {
+        //       return date.toLocaleDateString();
+        //     }
+        //     // Return a clean fallback if not valid
+        //     return "-";
+        //   },
+        // },
+        {
+          field: "expectedCompletion",
+          headerName: "EXPECTED COMPLETION",
+          width: 180,
+          renderCell: (params) => {
+            const isCompleted = params.row?.status === "Completed";
+            if (isCompleted) return "-";
+            const v = params.value;
+            const d = new Date(v);
+            return v && !isNaN(d) ? d.toLocaleDateString() : "-";
+          },
+          // (optional) keeps sorting/export sensible
+        },
+        {
+          field: "status",
+          headerName: "STATUS",
+          width: 120,
+          renderCell: (params) => (
+            <Chip
+              label={params.value}
+              color={getStatusColor(params.value)}
+              size="small"
+            />
+          ),
+        },
+      ];
     } else {
       // CM and PM announcements
       specificColumns = [
-        { field: "serialNo", headerName: "SERIAL NO", width: 150 },
+        {
+          field: "serialNo",
+          headerName: "SERIAL NO",
+          width: 150,
+          renderCell: (params) => (
+            <span
+              onClick={() =>
+                router.push(
+                  `/announcement/pmAnnouncement/view/${params.row._id}`
+                )
+              }
+              style={{ color: "#3b82f6", cursor: "pointer", fontWeight: 600 }}
+            >
+              {params.value}
+            </span>
+          ),
+        },
         { field: "announcementNo", headerName: "ANNOUNCEMENT NO", width: 180 },
         // {
         //   field: "dateOfAnnouncement",
